@@ -274,8 +274,7 @@ export const register: Register = on => {
     )
 
     if (isRuler) {
-      // Each row gets a plain block the badge's size: a real chip embeds the font, and nine of them make a tree the
-      // app refuses to draw.
+      // Each row gets a plain block the badge's size, which keeps the tree small.
       const block = (w: number, h: number) =>
         `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}"` +
         ` rx="6" fill="${HUE[mode]}"/></svg>`

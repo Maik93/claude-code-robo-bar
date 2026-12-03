@@ -2,8 +2,6 @@
 // Adapted from ribbon by Jay E | RoboNuggets (github.com/robonuggets/ribbon), MIT License: see
 // third_party/ribbon-LICENSE. Pure: nothing here touches the engine.
 
-import { SANS } from './font'
-
 export type Mode = 'hot' | 'cold'
 
 /** Muted red and blue, as ribbon draws its warm and cold states. */
@@ -14,18 +12,16 @@ export const ROBO_SIZE = 26
 
 const CHIP_SIZE = 13
 
-const svgDoc = (w: number, h: number, body: string, font: boolean): string =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
-  (font
-    ? `<style>@font-face{font-family:RS;font-weight:100 900;src:url(data:font/woff2;base64,${SANS}) format('woff2')}` +
-      ` text{font-family:RS,system-ui,'Segoe UI',sans-serif}</style>`
-    : '') +
-  body +
-  '</svg>'
+// No embedded font: Claude Code now refuses an Svg whose markup carries a data: URL or @font-face, and draws its alt
+// instead. A drawing shown as an image still reaches the system's own fonts.
+const svgDoc = (w: number, h: number, body: string): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` + body + '</svg>'
+
+const FONT = `system-ui,-apple-system,'Segoe UI',sans-serif`
 
 /**
  * A rounded chip holding `text`. An Svg can't measure text, so the width is estimated: about 0.62 em per character
- * in the embedded font, plus letter spacing, plus 0.62 em of padding each side.
+ * in a bold system font, plus letter spacing, plus 0.62 em of padding each side.
  */
 export const chipSvg = (text: string, mode: Mode): { source: string; w: number; h: number } => {
   const size = CHIP_SIZE
@@ -34,9 +30,10 @@ export const chipSvg = (text: string, mode: Mode): { source: string; w: number; 
   const h = Math.round(size * 1.65)
   const body =
     `<rect x="0" y="0" width="${w}" height="${h}" rx="${Math.round(h * 0.32)}" fill="${HUE[mode]}"/>` +
-    `<text x="${w / 2}" y="${h / 2 + size * 0.36}" font-size="${size}" font-weight="700" letter-spacing="${ls}"` +
+    `<text x="${w / 2}" y="${h / 2 + size * 0.36}" font-family="${FONT}" font-size="${size}" font-weight="700"` +
+    ` letter-spacing="${ls}"` +
     ` text-anchor="middle" fill="${INK}">${text}</text>`
-  return { source: svgDoc(w, h, body, true), w, h }
+  return { source: svgDoc(w, h, body), w, h }
 }
 
 // ---------- Robo: bobbing while hot, frozen in ice when cold ----------
@@ -117,4 +114,4 @@ const roboShapes = (size: number, mode: Mode): string => {
   return s + '</g>'
 }
 
-export const roboSvg = (mode: Mode): string => svgDoc(ROBO_SIZE, ROBO_SIZE, roboShapes(ROBO_SIZE, mode), false)
+export const roboSvg = (mode: Mode): string => svgDoc(ROBO_SIZE, ROBO_SIZE, roboShapes(ROBO_SIZE, mode))
